@@ -1,0 +1,2047 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TCMU — Thakshila College Media Unit</title>
+  <meta name="description" content="Official site of Thakshila College Media Unit — photography, journalism, videography and broadcasting." />
+
+  <!-- ═══ FONTS ════════════════════════════════════════════════════════ -->
+  <!-- Roboto: 300 light · 400 normal · 500 medium · 600 semi-bold -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&display=swap" rel="stylesheet" />
+
+  <!-- ═══ TAILWIND CSS CDN ══════════════════════════════════════════════ -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- ═══ AOS — Animate On Scroll ══════════════════════════════════════ -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.js"></script>
+
+  <!-- ═══ SWEETALERT 2 ══════════════════════════════════════════════════ -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/sweetalert2/11.10.5/sweetalert2.all.min.js"></script>
+
+  <!-- ═══ LUCIDE ICONS ══════════════════════════════════════════════════ -->
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+
+  <!-- ═══ VUE 3 CDN ════════════════════════════════════════════════════ -->
+  <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+
+  <!-- ═══ GSAP (GreenSock for hero text animation) ═════════════════════ -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.4/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.4/ScrollTrigger.min.js"></script>
+
+  <!-- ═══ VANILLA TILT (3D card tilt effect) ═══════════════════════════ -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/vanilla-tilt/1.8.1/vanilla-tilt.min.js"></script>
+
+  <!-- ═══ MASTER STYLES ════════════════════════════════════════════════ -->
+  <style>
+    /* ─────────────────────────────────────────────────────────────
+       GLOBAL BASE
+    ─────────────────────────────────────────────────────────────── */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Roboto', sans-serif;
+      font-weight: 400;
+      background: #f0f4f8;
+      color: #111;
+      -webkit-user-select: none;
+      user-select: none;
+      overflow-x: hidden;
+    }
+
+    /* ─────────────────────────────────────────────────────────────
+       CSS CUSTOM PROPERTIES
+    ─────────────────────────────────────────────────────────────── */
+    :root {
+      --glass-bg:      rgba(255, 255, 255, 0.18);
+      --glass-bg-heavy: rgba(255, 255, 255, 0.28);
+      --glass-border:  rgba(255, 255, 255, 0.35);
+      --glass-shadow:  0 8px 32px rgba(0, 0, 0, 0.14);
+      --glass-blur:    blur(18px);
+      --glass-blur-sm: blur(10px);
+      --black:         #0d0d0d;
+      --black-soft:    #1a1a1a;
+      --white:         #ffffff;
+      --gray-100:      #f5f5f5;
+      --gray-200:      #e8e8e8;
+      --gray-400:      #aaa;
+      --gray-600:      #666;
+      --radius-lg:     16px;
+      --radius-xl:     24px;
+      --radius-pill:   9999px;
+      --transition:    all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* ─────────────────────────────────────────────────────────────
+       PAGE BACKGROUND — ambient gradient mesh
+    ─────────────────────────────────────────────────────────────── */
+    .page-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background:
+        radial-gradient(ellipse 80% 60% at 20% 30%, rgba(200, 220, 255, 0.35) 0%, transparent 70%),
+        radial-gradient(ellipse 60% 80% at 80% 70%, rgba(220, 200, 255, 0.25) 0%, transparent 70%),
+        radial-gradient(ellipse 100% 100% at 50% 50%, rgba(240, 244, 248, 1) 0%, rgba(225, 235, 248, 1) 100%);
+    }
+
+    /* ─────────────────────────────────────────────────────────────
+       GLASSMORPHISM MIXINS (reusable classes)
+    ─────────────────────────────────────────────────────────────── */
+    .glass {
+      background: var(--glass-bg);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow);
+    }
+
+    .glass-heavy {
+      background: var(--glass-bg-heavy);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: 1px solid rgba(255,255,255,0.5);
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.12);
+    }
+
+    .glass-dark {
+      background: rgba(10, 10, 10, 0.55);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: var(--glass-shadow);
+    }
+
+    .glass-white {
+      background: rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      box-shadow: 0 4px 24px rgba(0, 0, 0, 0.08);
+    }
+
+    /* ─────────────────────────────────────────────────────────────
+       TOP ANNOUNCEMENT BAR
+    ─────────────────────────────────────────────────────────────── */
+    .topbar {
+      background: var(--black);
+      color: rgba(255, 255, 255, 0.5);
+      text-align: center;
+      font-size: 0.62rem;
+      font-weight: 500;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      padding: 8px 16px;
+    }
+
+    .topbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .topbar-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.25);
+      flex-shrink: 0;
+    }
+
+    /* ─────────────────────────────────────────────────────────────
+       NAVIGATION — glassmorphism sticky
+    ─────────────────────────────────────────────────────────────── */
+    #nav {
+      position: sticky;
+      top: 0;
+      z-index: 200;
+      transition: var(--transition);
+    }
+
+    .nav-glass {
+      background: rgba(255, 255, 255, 0.75);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.6);
+      box-shadow: 0 2px 20px rgba(0, 0, 0, 0.06);
+    }
+
+    #nav.scrolled .nav-glass {
+      background: rgba(255, 255, 255, 0.88);
+      box-shadow: 0 4px 30px rgba(0, 0, 0, 0.10);
+    }
+
+    .nav-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 24px;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Logo */
+    .logo-wrap {
+      display: flex;
+      align-items: center;
+      text-decoration: none;
+    }
+
+    .logo-badge {
+      width: 36px;
+      height: 36px;
+      background: var(--black);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Roboto', sans-serif;
+      font-size: 0.88rem;
+      border-radius: 8px;
+      flex-shrink: 0;
+    }
+
+    .logo-name {
+      font-family: 'Roboto', sans-serif;
+      font-size: 1.1rem;
+      color: var(--black);
+      line-height: 1;
+    }
+
+    .logo-sub {
+      font-family: 'Roboto', sans-serif;
+      font-size: 0.58rem;
+      font-weight: 500;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: #bbb;
+      margin-top: 3px;
+    }
+
+    /* Nav links */
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      font-family: 'Roboto', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 400;
+      color: #555;
+      text-decoration: none;
+      padding: 7px 14px;
+      border-radius: 8px;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .nav-links a:hover {
+      background: rgba(0, 0, 0, 0.05);
+      color: var(--black);
+    }
+
+    .nav-links a .nav-icon {
+      width: 14px;
+      height: 14px;
+      stroke: currentColor;
+      flex-shrink: 0;
+    }
+
+    .nav-cta {
+      background: var(--black) !important;
+      color: #fff !important;
+      padding: 9px 22px !important;
+      font-weight: 500 !important;
+      border-radius: 10px !important;
+      font-size: 0.8rem !important;
+    }
+
+    .nav-cta:hover {
+      background: #333 !important;
+      opacity: 1 !important;
+    }
+
+    /* Hamburger */
+    .hbg {
+      display: none;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 6px;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .hbg span {
+      display: block;
+      width: 22px;
+      height: 1.5px;
+      background: var(--black);
+      border-radius: 2px;
+      transition: var(--transition);
+    }
+
+    /* Mobile menu */
+    #mm {
+      display: none;
+      flex-direction: column;
+      gap: 2px;
+      padding: 12px 20px 16px;
+      background: rgba(255,255,255,0.92);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-top: 1px solid rgba(255,255,255,0.6);
+    }
+
+    #mm.open { display: flex; }
+
+    #mm a {
+      font-size: 0.88rem;
+      font-weight: 400;
+      color: #444;
+      padding: 11px 12px;
+      border-radius: 8px;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: var(--transition);
+    }
+
+    #mm a:hover {
+      background: rgba(0,0,0,0.04);
+      color: var(--black);
+    }
+
+    /* ─────────────────────────────────────────────────────────────
+       HERO SECTION
+    ─────────────────────────────────────────────────────────────── */
+    .hero-section {
+      position: relative;
+      height: 90vh;
+      min-height: 560px;
+      overflow: hidden;
+      display: flex;
+      align-items: flex-end;
+    }
+
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      /* Replace with url('/images/hero.jpg') for your own photo */
+      background: url('data/img/unnamed.jpg') center/cover no-repeat;
+    }
+
+    .hero-bg::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        to top,
+        rgba(0, 0, 0, 0.85) 0%,
+        rgba(0, 0, 0, 0.4) 45%,
+        rgba(0, 0, 0, 0.08) 100%
+      );
+    }
+
+    /* Floating glass card in hero */
+    .hero-glass-card {
+      position: absolute;
+      top: 28px;
+      right: 32px;
+      padding: 16px 22px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      z-index: 5;
+    }
+
+    .hero-glass-card .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #4ade80;
+      box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.5);
+      animation: pulse-ring 2.2s infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes pulse-ring {
+      0%   { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.5); }
+      70%  { box-shadow: 0 0 0 8px rgba(74, 222, 128, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0); }
+    }
+
+    .hero-glass-card span {
+      font-family: 'Roboto', sans-serif;
+      font-size: 0.7rem;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.85);
+      letter-spacing: 0.06em;
+    }
+
+    /* Hero content */
+    .hero-body {
+      position: relative;
+      z-index: 4;
+      max-width: 1120px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 0 28px 60px;
+    }
+
+    .hero-eyebrow {
+      font-family: 'Roboto', sans-serif;
+      font-size: 0.62rem;
+      font-weight: 500;
+      letter-spacing: 0.26em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.38);
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .hero-eyebrow::before {
+      content: '';
+      display: inline-block;
+      width: 28px;
+      height: 1px;
+      background: rgba(255, 255, 255, 0.3);
+    }
+
+    .hero-h1 {
+      font-family: 'Roboto', sans-serif;
+      font-size: clamp(2.6rem, 6.5vw, 5.2rem);
+      font-weight: 400;
+      color: #fff;
+      line-height: 1.06;
+      margin-bottom: 18px;
+    }
+
+    .hero-h1 em {
+      font-style: italic;
+      color: rgba(255, 255, 255, 0.55);
+    }
+
+    .hero-sub {
+      font-family: 'Roboto', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 300;
+      color: rgba(255, 255, 255, 0.5);
+      max-width: 400px;
+      line-height: 1.8;
+      margin-bottom: 32px;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    /* ─────────────────────────────────────────────────────────────
+       BUTTONS
+    ─────────────────────────────────────────────────────────────── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'Roboto', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 500;
+      padding: 12px 26px;
+      border-radius: 10px;
+      cursor: pointer;
+      text-decoration: none;
+      transition: var(--transition);
+      border: none;
+      white-space: nowrap;
+      letter-spacing: 0.02em;
+    }
+
+    .btn svg {
+      width: 15px;
+      height: 15px;
+      stroke: currentColor;
+      fill: none;
+    }
+
+    .btn-solid {
+      background: var(--black);
+      color: #fff;
+    }
+
+    .btn-solid:hover {
+      background: #2a2a2a;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+    }
+
+    .btn-glass {
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    .btn-glass:hover {
+      background: rgba(255, 255, 255, 0.22);
+      border-color: rgba(255, 255, 255, 0.55);
+      transform: translateY(-2px);
+    }
+
+    .btn-ghost-dark {
+      background: transparent;
+      color: var(--black);
+      border: 1px solid #ddd;
+    }
+
+    .btn-ghost-dark:hover {
+      background: var(--black);
+      color: #fff;
+      border-color: var(--black);
+      transform: translateY(-2px);
+    }
+
+    /* ─────────────────────────────────────────────────────────────
+       SECTIONS
+    ─────────────────────────────────────────────────────────────── */
+    .section {
+      padding: 88px 0;
+    }
+
+    .wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 28px;
+    }
+
+    .sec-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'Roboto', sans-serif;
+      font-size: 0.62rem;
+      font-weight: 600;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: #888;
+      margin-bottom: 12px;
+    }
+
+    .sec-label svg {
+      width: 13px;
+      height: 13px;
+      stroke: #aaa;
+      fill: none;
+    }
+
+    .sec-title {
+      font-family: 'Roboto', sans-serif;
+      font-size: clamp(2rem, 4vw, 3rem);
+      font-weight: 400;
+      color: var(--black);
+      line-height: 1.14;
+    }
+
+    .sec-title em {
+      font-style: italic;
+      color: #777;
+    }
+
+    /* ─────────────────────────────────────────────────────────────
+       ACTIVITY CARDS — glassmorphism
+    ─────────────────────────────────────────────────────────────── */
+    .act-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-top: 36px;
+    }
+
+    .act-card {
+      padding: 28px 22px 26px;
+      border-radius: var(--radius-lg);
+      transition: var(--transition);
+      cursor: default;
+    }
+
+    .act-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.1);
+    }
+
+    .act-card-icon-wrap {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: rgba(0, 0, 0, 0.06);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 14px;
+    }
+
+    .act-card-icon-wrap svg {
+      width: 20px;
+      height: 20px;
+      stroke: var(--black);
+      fill: none;
+      stroke-width: 1.8;
+    }
+
+    .act-card h3 {
+      font-family: 'Roboto', sans-serif;
+      font-size: 1.05rem;
+      color: var(--black);
+      margin-bottom: 7px;
+    }
+
+    .act-card p {
+      font-family: 'Roboto', sans-serif;
+      font-size: 0.8rem;
+      font-weight: 300;
+      color: #666;
+      line-height: 1.7;
+    }
+
+    /* ─────────────────────────────────────────────────────────────
+       HISTORY / TIMELINE
+    ─────────────────────────────────────────────────────────────── */
+    .timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .tl-item {
+      display: flex;
+      gap: 18px;
+      align-items: flex-start;
+      padding: 20px 20px;
+      border-radius: 14px;
+      transition: var(--transition);
+    }
+
+    .tl-item:hover {
+      transform: translateX(4px);
+    }
+
+    .tl-year-badge {
+      font-family: 'Roboto', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 400;
+      color: #888;
+      width: 42px;
+      flex-shrink: 0;
+      padding-top: 2px;
+      text-align: right;
+    }
+
+    .tl-dot-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      flex-shrink: 0;
+      padding-top: 5px;
+    }
+
+    .tl-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      border: 2px solid var(--black);
+      background: #fff;
+      flex-shrink: 0;
+    }
+
+    .tl-line-seg {
+      width: 1px;
+      flex: 1;
+      min-height: 28px;
+      background: #ddd;
+      margin-top: 4px;
+    }
+
+    .tl-item:last-child .tl-line-seg {
+      display: none;
+    }
+
+    .tl-content h4 {
+      font-family: 'Roboto', sans-serif;
+      font-size: 0.88rem;
+      font-weight: 500;
+      color: var(--black);
+      margin-bottom: 3px;
+    }
+
+    .tl-content p {
+      font-family: 'Roboto', sans-serif;
+      font-size: 0.8rem;
+      font-weight: 300;
+      color: #888;
+      line-height: 1.6;
+    }
+
+    /* ─────────────────────────────────────────────────────────────
+       GALLERY — Vue-powered
+    ─────────────────────────────────────────────────────────────── */
+    .gallery-filter-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 22px;
+    }
+
+    .gfb {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: 'Roboto', sans-serif;
+      font-size: 0.75rem;
+      font-weight: 500;
+      padding: 8px 18px;
+      border-radius: 9999px;
+      border: 1px solid rgba(255,255,255,0.5);
+      cursor: pointer;
+      transition: var(--transition);
+      letter-spacing: 0.02em;
+    }
+
+    .gfb svg {
+      width: 12px;
+      height: 12px;
+      stroke: currentColor;
+      fill: none;
+    }
+
+    .gfb.active,
+    .gfb:hover {
+      background: var(--black);
+      color: #fff;
+      border-color: var(--black);
+    }
+
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: 220px 220px;
+      gap: 10px;
+    }
+
+    .gal-cell {
+      overflow: hidden;
+      border-radius: 14px;
+      cursor: pointer;
+      position: relative;
+      background: #1a1a1a;
+      transition: transform 0.3s ease;
+    }
+
+    .gal-cell:first-child {
+      grid-column: span 2;
+      grid-row: span 2;
+    }
+
+    .gal-cell:hover {
+      transform: scale(1.01);
+      box-shadow: 0 12px 36px rgba(0,0,0,0.2);
+    }
+
+    .gal-inner {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3.5rem;
+      opacity: 0.3;
+      transition: transform 0.55s ease, opacity 0.35s;
+    }
+
+    .gal-cell:first-child .gal-inner { font-size: 5.5rem; }
+
+    .gal-cell:hover .gal-inner {
+      transform: scale(1.07);
+      opacity: 0.45;
+    }
+
+    .gal-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(0,0,0,0.72) 0%, transparent 55%);
+      display: flex;
+      align-items: flex-end;
+      padding: 16px;
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .gal-cell:hover .gal-overlay {
+      opacity: 1;
+    }
+
+    .gal-tag {
+      font-family: 'Roboto', sans-serif;
+      font-size: 0.72rem;
+      font-weight: 500;
+      color: #fff;
+      background: rgba(0,0,0,0.45);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      border: 1px solid rgba(255,255,255,0.15);
+      padding: 5px 12px;
+      border-radius: 6px;
+    }
+
+    /* Gallery empty state */
+    .gallery-empty {
+      grid-column: span 3;
+      text-align: center;
+      padding: 60px 20px;
+      color: #aaa;
+      font-size: 0.88rem;
+      font-weight: 300;
+    }
+
+    /* ─────────────────────────────────────────────────────────────
+       TEAM CARDS
+    ─────────────────────────────────────────────────────────────── */
+    .team-section-label {
+      font-family: 'Roboto', sans-serif;
+      font-size: 0.6rem;
+      font-weight: 600;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: #ccc;
+      display: block;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #ebebeb;
+      margin-bottom: 22px;
+    }
+
+    .team-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+
+    .team-card {
+      text-align: center;
+      padding: 28px 16px 22px;
+      border-radius: var(--radius-lg);
+      transition: var(--transition);
+      cursor: default;
+    }
+
+    .team-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 14px 36px rgba(0,0,0,0.1);
+    }
+
+    .team-av {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: var(--black);
+      color: #fff;
+      font-family: 'Roboto', sans-serif;
+      font-size: 1.3rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 14px;
+      transition: transform 0.3s;
+    }
+
+    .team-card:hover .team-av {
+      transform: scale(1.06);
+    }
+
+    .team-card h4 {
+      font-family: 'Roboto', sans-serif;
+      font-size: 0.97rem;
+      color: var(--black);
+      margin-bottom: 4px;
+    }
+
+    .team-card p {
+      font-family: 'Roboto', sans-serif;
+      font-size: 0.65rem;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: #bbb;
+    }
+
+    /* ─────────────────────────────────────────────────────────────
+       CONTACT — Vue-powered form
+    ─────────────────────────────────────────────────────────────── */
+    .contact-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.5fr;
+      gap: 48px;
+      align-items: start;
+    }
+
+    .contact-info-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      padding: 16px 18px;
+      border-radius: 12px;
+      margin-bottom: 10px;
+      transition: var(--transition);
+    }
+
+    .contact-info-item:hover {
+      transform: translateX(3px);
+    }
+
+    .ci-icon-wrap {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: rgba(0,0,0,0.06);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .ci-icon-wrap svg {
+      width: 17px;
+      height: 17px;
+      stroke: var(--black);
+      fill: none;
+      stroke-width: 1.8;
+    }
+
+    .ci-text h4 {
+      font-family: 'Roboto', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--black);
+      margin-bottom: 2px;
+    }
+
+    .ci-text p,
+    .ci-text a {
+      font-family: 'Roboto', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 300;
+      color: #777;
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+
+    .ci-text a:hover { color: var(--black); }
+
+    .social-links {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .soc-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-family: 'Roboto', sans-serif;
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--black);
+      padding: 8px 16px;
+      border-radius: 8px;
+      text-decoration: none;
+      transition: var(--transition);
+    }
+
+    .soc-btn svg {
+      width: 14px;
+      height: 14px;
+      stroke: currentColor;
+      fill: none;
+    }
+
+    .soc-btn:hover {
+      background: var(--black);
+      color: #fff;
+    }
+
+    /* Form inputs */
+    .f-label {
+      display: block;
+      font-family: 'Roboto', sans-serif;
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #999;
+      margin-bottom: 7px;
+    }
+
+    .f-input {
+      width: 100%;
+      background: rgba(255,255,255,0.6);
+      border: 1px solid rgba(255,255,255,0.8);
+      border-radius: 10px;
+      padding: 11px 16px;
+      font-family: 'Roboto', sans-serif;
+      font-size: 0.875rem;
+      font-weight: 400;
+      color: var(--black);
+      outline: none;
+      transition: var(--transition);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    .f-input:focus {
+      background: rgba(255,255,255,0.9);
+      border-color: var(--black);
+      box-shadow: 0 0 0 3px rgba(0,0,0,0.07);
+    }
+
+    .f-input::placeholder { color: #bbb; }
+
+    .f-input.error { border-color: #ef4444; }
+
+    /* ─────────────────────────────────────────────────────────────
+       FOOTER
+    ─────────────────────────────────────────────────────────────── */
+    footer {
+      background: var(--black);
+      padding: 48px 0 0;
+    }
+
+    .footer-grid {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 28px 40px;
+      display: grid;
+      grid-template-columns: 1.8fr 1fr 1fr 1fr;
+      gap: 40px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .footer-brand-name {
+      font-family: 'Roboto', sans-serif;
+      font-size: 1.15rem;
+      color: #fff;
+      margin-bottom: 4px;
+    }
+
+    .footer-brand-sub {
+      font-family: 'Roboto', sans-serif;
+      font-size: 0.6rem;
+      font-weight: 500;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.25);
+      margin-bottom: 14px;
+    }
+
+    .footer-brand-desc {
+      font-family: 'Roboto', sans-serif;
+      font-size: 0.8rem;
+      font-weight: 300;
+      color: rgba(255,255,255,0.38);
+      line-height: 1.7;
+      max-width: 240px;
+    }
+
+    .footer-col-title {
+      font-family: 'Roboto', sans-serif;
+      font-size: 0.62rem;
+      font-weight: 600;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.3);
+      margin-bottom: 16px;
+    }
+
+    .footer-col-links {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .footer-col-links a {
+      font-family: 'Roboto', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 300;
+      color: rgba(255,255,255,0.45);
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      transition: color 0.2s;
+    }
+
+    .footer-col-links a svg {
+      width: 12px;
+      height: 12px;
+      stroke: currentColor;
+      fill: none;
+      opacity: 0.5;
+    }
+
+    .footer-col-links a:hover {
+      color: rgba(255,255,255,0.85);
+    }
+
+    .footer-bottom {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 18px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .footer-copy {
+      font-family: 'Roboto', sans-serif;
+      font-size: 0.68rem;
+      font-weight: 300;
+      color: rgba(255,255,255,0.2);
+    }
+
+    /* ─────────────────────────────────────────────────────────────
+       DIVIDER
+    ─────────────────────────────────────────────────────────────── */
+    hr.sec-divider {
+      border: none;
+      border-top: 1px solid rgba(0,0,0,0.07);
+      margin: 64px 0;
+    }
+
+    /* ─────────────────────────────────────────────────────────────
+       SCROLL-TO-TOP BUTTON
+    ─────────────────────────────────────────────────────────────── */
+    #scroll-top {
+      position: fixed;
+      bottom: 28px;
+      right: 28px;
+      z-index: 999;
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: rgba(0,0,0,0.75);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255,255,255,0.15);
+      color: #fff;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      transition: var(--transition);
+    }
+
+    #scroll-top:hover {
+      background: var(--black);
+      transform: translateY(-2px);
+    }
+
+    #scroll-top.show { display: flex; }
+
+    #scroll-top svg {
+      width: 18px;
+      height: 18px;
+      stroke: #fff;
+      fill: none;
+    }
+
+    /* ─────────────────────────────────────────────────────────────
+       RESPONSIVE
+    ─────────────────────────────────────────────────────────────── */
+    @media (max-width: 900px) {
+      .act-grid       { grid-template-columns: repeat(2, 1fr); }
+      .team-grid      { grid-template-columns: repeat(2, 1fr); }
+      .contact-grid   { grid-template-columns: 1fr; }
+      .footer-grid    { grid-template-columns: 1fr 1fr; }
+      .gallery-grid   { grid-template-columns: 1fr 1fr; grid-template-rows: auto; }
+      .gal-cell:first-child { grid-column: span 2; height: 240px; }
+      .gal-cell       { height: 160px; }
+      .history-grid   { grid-template-columns: 1fr !important; }
+    }
+
+    @media (max-width: 600px) {
+      .nav-links      { display: none; }
+      .hbg            { display: flex; }
+      .act-grid       { grid-template-columns: 1fr; }
+      .team-grid      { grid-template-columns: repeat(2, 1fr); }
+      .gallery-grid   { grid-template-columns: 1fr; }
+      .gal-cell:first-child { grid-column: span 1; }
+      .footer-grid    { grid-template-columns: 1fr; }
+      .hero-glass-card { display: none; }
+    }
+  </style>
+</head>
+
+<body oncontextmenu="return false;">
+
+<!-- ambient background mesh -->
+<div class="page-bg"></div>
+
+<!-- ════════════════════════════════════════════════════════════════
+     TOP BAR
+═════════════════════════════════════════════════════════════════ -->
+<div class="topbar">
+  <div class="topbar-inner">
+    <span>Thakshila College Photographic Art Society</span>
+    <div class="topbar-dot"></div>
+    <span>Est. 1995</span>
+    <div class="topbar-dot"></div>
+    <span>Excellence in Media</span>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════════════
+     NAVIGATION
+═════════════════════════════════════════════════════════════════ -->
+<nav id="nav">
+  <div class="nav-glass">
+    <div class="nav-inner">
+
+      <!-- Logo -->
+      <a href="#home" class="logo-wrap">
+        <img src="data/img/lg.png" alt="TCMU Logo" style="height:130px;width:auto;display:block;object-fit:contain" />
+      </a>
+
+      <!-- Desktop nav links -->
+      <ul class="nav-links">
+        <li>
+          <a href="#home">
+            <i data-lucide="home" class="nav-icon"></i>
+            Home
+          </a>
+        </li>
+        <li>
+          <a href="#about">
+            <i data-lucide="info" class="nav-icon"></i>
+            About
+          </a>
+        </li>
+        <li>
+          <a href="#gallery">
+            <i data-lucide="image" class="nav-icon"></i>
+            Gallery
+          </a>
+        </li>
+        <li>
+          <a href="#team">
+            <i data-lucide="users" class="nav-icon"></i>
+            Team
+          </a>
+        </li>
+        <li>
+          <a href="#contact" class="nav-cta">
+            <i data-lucide="mail" class="nav-icon"></i>
+            Contact
+          </a>
+        </li>
+      </ul>
+
+      <!-- Hamburger -->
+      <button class="hbg" id="hbg" aria-label="Toggle menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+
+    <!-- Mobile menu -->
+    <div id="mm">
+      <a href="#home"><i data-lucide="home"></i> Home</a>
+      <a href="#about"><i data-lucide="info"></i> About</a>
+      <a href="#gallery"><i data-lucide="image"></i> Gallery</a>
+      <a href="#team"><i data-lucide="users"></i> Team</a>
+      <a href="#contact" style="color:var(--black);font-weight:500"><i data-lucide="mail"></i> Contact</a>
+    </div>
+  </div>
+</nav>
+
+<!-- ════════════════════════════════════════════════════════════════
+     HERO
+═════════════════════════════════════════════════════════════════ -->
+<section id="home" class="hero-section">
+  <div class="hero-bg"></div>
+
+  <!-- Floating status card -->
+  <div class="hero-glass-card glass-dark" id="hero-card">
+    <div class="pulse-dot"></div>
+    <span>Active · 2025 School Year</span>
+  </div>
+
+  <!-- Hero content -->
+  <div class="hero-body">
+    <p class="hero-eyebrow" id="hero-eyebrow">
+      Thakshila College &nbsp;·&nbsp; Est. 1995
+    </p>
+    <h1 class="hero-h1" id="hero-h1">
+      Telling the stories<br>
+      <em>of our school.</em>
+    </h1>
+
+    <p class="hero-sub" id="hero-sub">
+      Thakshila College Media Unit — photography, journalism,<br>
+      film and broadcasting, made by students.
+    </p>
+
+    <div class="hero-actions" id="hero-actions">
+      <a href="#about" class="btn btn-solid">
+        <i data-lucide="arrow-right"></i>
+        About Us
+      </a>
+      <a href="#gallery" class="btn btn-glass">
+        <i data-lucide="image"></i>
+        View Gallery
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════════════════════════
+     ABOUT SECTION
+═════════════════════════════════════════════════════════════════ -->
+<section id="about" class="section">
+  <div class="wrap">
+
+    <!-- Intro -->
+    <div style="max-width:640px; margin-bottom:48px" data-aos="fade-up">
+      <div class="sec-label">
+        <i data-lucide="info"></i>
+        About TCMU
+      </div>
+      <h2 class="sec-title" style="margin-bottom:16px">
+        A unit built by students,<br>
+        <em>for every story worth telling.</em>
+      </h2>
+      <p style="font-family:'Roboto',sans-serif;font-size:0.88rem;font-weight:300;color:#666;line-height:1.85">
+        Born from the Thakshila College Photographic Art Society, TCMU grew into a full school media unit over the years. We give students a real place to learn photography, video, journalism and broadcasting — skills that last beyond school. Every year, students from every grade are welcome to join.
+      </p>
+    </div>
+
+    <!-- Activity cards with glassmorphism -->
+    <div class="act-grid" data-aos="fade-up" data-aos-delay="80">
+
+      <div class="act-card glass" data-tilt data-tilt-max="8" data-tilt-speed="400">
+        <div class="act-card-icon-wrap">
+          <i data-lucide="camera"></i>
+        </div>
+        <h3>Photography</h3>
+        <p>Portrait, landscape, event and documentary photography. Trained with hands-on shoots and real equipment.</p>
+      </div>
+
+      <div class="act-card glass" data-tilt data-tilt-max="8" data-tilt-speed="400">
+        <div class="act-card-icon-wrap">
+          <i data-lucide="video"></i>
+        </div>
+        <h3>Videography</h3>
+        <p>school documentaries and event coverage — full production from script to final edit.</p>
+      </div>
+
+      <div class="act-card glass" data-tilt data-tilt-max="8" data-tilt-speed="400">
+        <div class="act-card-icon-wrap">
+          <i data-lucide="newspaper"></i>
+        </div>
+        <h3>Journalism</h3>
+        <p>School newspaper,interview techniques and ethical reporting skills.</p>
+      </div>
+
+      <div class="act-card glass" data-tilt data-tilt-max="8" data-tilt-speed="400">
+        <div class="act-card-icon-wrap">
+          <i data-lucide="mic-2"></i>
+        </div>
+        <h3>Broadcasting</h3>
+        <p>Live event commentary, radio production and audio journalism from the school studio.</p>
+      </div>
+
+    </div>
+
+    <!-- Divider -->
+    <hr class="sec-divider" />
+
+    <!-- History -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:start" class="history-grid" data-aos="fade-up">
+
+      <div>
+        <div class="sec-label">
+          <i data-lucide="clock"></i>
+          Our History
+        </div>
+        <h2 class="sec-title" style="font-size:2rem;margin-bottom:16px">
+          From a photography society<br>
+          <em>to a full media unit.</em>
+        </h2>
+        <p style="font-family:'Roboto',sans-serif;font-size:0.85rem;font-weight:300;color:#777;line-height:1.85;margin-bottom:14px">
+          TCMU started as a small group of photography enthusiasts in 2010 — an extension of the college's Photographic Art Society. Year by year, students added journalism, video and broadcasting until it became the complete media hub it is today.
+        </p>
+        <p style="font-family:'Roboto',sans-serif;font-size:0.85rem;font-weight:300;color:#777;line-height:1.85">
+          Our members have gone on to work in Sri Lanka's leading media organisations, television networks and publications.
+        </p>
+      </div>
+
+      <div class="timeline">
+        <div class="tl-item glass">
+          <div class="tl-year-badge">2010</div>
+          <div class="tl-dot-col">
+            <div class="tl-dot"></div>
+            <div class="tl-line-seg"></div>
+          </div>
+          <div class="tl-content">
+            <h4>Foundation</h4>
+            <p>Established under the Photographic Art Society with a small group of passionate students.</p>
+          </div>
+        </div>
+
+        <div class="tl-item glass">
+          <div class="tl-year-badge">2013</div>
+          <div class="tl-dot-col">
+            <div class="tl-dot"></div>
+            <div class="tl-line-seg"></div>
+          </div>
+          <div class="tl-content">
+            <h4>First Publication</h4>
+            <p>Launch of the school newspaper <em>ThakshilaVoice</em>, printed quarterly.</p>
+          </div>
+        </div>
+
+        <div class="tl-item glass">
+          <div class="tl-year-badge">2016</div>
+          <div class="tl-dot-col">
+            <div class="tl-dot"></div>
+            <div class="tl-line-seg"></div>
+          </div>
+          <div class="tl-content">
+            <h4>Broadcasting Wing</h4>
+            <p>Radio production and live event coverage added to TCMU activities.</p>
+          </div>
+        </div>
+
+        <div class="tl-item glass">
+          <div class="tl-year-badge">2019</div>
+          <div class="tl-dot-col">
+            <div class="tl-dot"></div>
+            <div class="tl-line-seg"></div>
+          </div>
+          <div class="tl-content">
+            <h4>National Award</h4>
+            <p>Best School Media Unit at the National Media Excellence Awards.</p>
+          </div>
+        </div>
+
+        <div class="tl-item glass">
+          <div class="tl-year-badge">2024</div>
+          <div class="tl-dot-col">
+            <div class="tl-dot"></div>
+          </div>
+          <div class="tl-content">
+            <h4>Growing Strong</h4>
+            <p>Our largest year — welcoming students from every grade of the college.</p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════════════════════════
+     GALLERY — Vue 3 App
+═════════════════════════════════════════════════════════════════ -->
+<section id="gallery" style="padding:88px 0; background:rgba(245,247,250,0.65); backdrop-filter:blur(6px);">
+  <div class="wrap">
+
+    <div style="display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:16px;margin-bottom:24px" data-aos="fade-up">
+      <div>
+        <div class="sec-label">
+          <i data-lucide="image"></i>
+          Gallery
+        </div>
+        <h2 class="sec-title">Our Work</h2>
+      </div>
+      <p style="font-family:'Roboto',sans-serif;font-size:0.78rem;font-weight:300;color:#bbb">
+        Add photos to <code style="background:rgba(0,0,0,0.06);padding:2px 8px;border-radius:4px;font-size:0.72rem">/public/images/</code>
+      </p>
+    </div>
+
+    <!-- Vue Gallery App -->
+    <div id="gallery-app" data-aos="fade-up" data-aos-delay="60">
+
+      <div class="gallery-filter-bar">
+        <button
+          v-for="cat in categories"
+          :key="cat.value"
+          class="gfb glass"
+          :class="{ active: activeCat === cat.value }"
+          @click="activeCat = cat.value"
+        >
+          <span v-html="cat.icon"></span>
+          {{ cat.label }}
+        </button>
+      </div>
+
+      <div class="gallery-grid">
+        <template v-if="filteredItems.length">
+          <div
+            v-for="(item, i) in filteredItems"
+            :key="item.id"
+            class="gal-cell"
+            @click="openItem(item)"
+          >
+            <div class="gal-inner">{{ item.emoji }}</div>
+            <div class="gal-overlay">
+              <span class="gal-tag">{{ item.label }}</span>
+            </div>
+          </div>
+        </template>
+        <div v-else class="gallery-empty glass" style="border-radius:14px;padding:50px;grid-column:span 3">
+          <i data-lucide="search-x" style="width:36px;height:36px;stroke:#ccc;display:block;margin:0 auto 12px"></i>
+          <p>No items in this category yet.</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════════════════════════
+     TEAM
+═════════════════════════════════════════════════════════════════ -->
+<section id="team" class="section">
+  <div class="wrap">
+
+    <div style="margin-bottom:48px" data-aos="fade-up">
+      <div class="sec-label">
+        <i data-lucide="users"></i>
+        The People
+      </div>
+      <h2 class="sec-title">Current Union Team</h2>
+    </div>
+
+    <!-- Leadership -->
+    <div style="margin-bottom:40px" data-aos="fade-up">
+      <span class="team-section-label">
+        <i data-lucide="shield" style="width:11px;height:11px;stroke:#ccc;display:inline;margin-right:6px"></i>
+        Leadership
+      </span>
+      <div class="team-grid">
+        <div class="team-card glass" data-tilt data-tilt-max="6">
+          <div class="team-av">UDR</div>
+          <h4>Mr.Udhitha Prasanna Ranaweera</h4>
+          <p>Faculty Advisor</p>
+        </div>
+        <div class="team-card glass" data-tilt data-tilt-max="6">
+          <div class="team-av">KP</div>
+          <h4>Keshali Peksha</h4>
+          <p>President</p>
+        </div>
+        <div class="team-card glass" data-tilt data-tilt-max="6">
+          <div class="team-av">MV</div>
+          <h4>Mithila Vidhumitha</h4>
+          <p>Vice President</p>
+        </div>
+        <div class="team-card glass" data-tilt data-tilt-max="6">
+          <div class="team-av">KR</div>
+          <h4>Kavindu Rashmika</h4>
+          <p>Secretary</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Photography Division -->
+    <div style="margin-bottom:40px" data-aos="fade-up">
+      <span class="team-section-label">
+        <i data-lucide="camera" style="width:11px;height:11px;stroke:#ccc;display:inline;margin-right:6px"></i>
+        Photography Division
+      </span>
+      <div class="team-grid">
+        <div class="team-card glass" data-tilt data-tilt-max="6">
+          <div class="team-av">AA</div>
+          <h4>Abhiru Anuhas</h4>
+          <p>Lead Photographer</p>
+        </div>
+        <div class="team-card glass" data-tilt data-tilt-max="6">
+          <div class="team-av">KR</div>
+          <h4>Kavindu Rashmika</h4>
+          <p>Photographer</p>
+        </div>
+        <div class="team-card glass" data-tilt data-tilt-max="6">
+          <div class="team-av">YC</div>
+          <h4>Yenal Chelaka</h4>
+          <p>Photo Editor</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Film Division -->
+    <div data-aos="fade-up">
+      <span class="team-section-label">
+        <i data-lucide="film" style="width:11px;height:11px;stroke:#ccc;display:inline;margin-right:6px"></i>
+        Film & Video Division
+      </span>
+      <div class="team-grid">
+        <div class="team-card glass" data-tilt data-tilt-max="6">
+          <div class="team-av">MV</div>
+          <h4>Mithila Vidhumitha</h4>
+          <p>Director</p>
+        </div>
+        <div class="team-card glass" data-tilt data-tilt-max="6">
+          <div class="team-av">AK</div>
+          <h4>Adis Kodikara</h4>
+          <p>Cinematographer</p>
+        </div>
+        <div class="team-card glass" data-tilt data-tilt-max="6">
+          <div class="team-av">DS</div>
+          <h4>Danuja Sethika</h4>
+          <p>Video Editor</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════════════════════════
+     CONTACT — Vue 3 Form App
+═════════════════════════════════════════════════════════════════ -->
+<section id="contact" style="padding:88px 0;background:rgba(245,247,250,0.65);backdrop-filter:blur(6px);">
+  <div class="wrap">
+
+    <div style="text-align:center;margin-bottom:52px" data-aos="fade-up">
+      <div class="sec-label" style="justify-content:center">
+        <i data-lucide="send"></i>
+        Get In Touch
+      </div>
+      <h2 class="sec-title">Contact Details</h2>
+    </div>
+
+    <!-- Vue Contact App -->
+    <div id="contact-app" data-aos="fade-up" data-aos-delay="80">
+      <div class="contact-grid">
+
+        <!-- Info panel -->
+        <div>
+          <div class="contact-info-item glass">
+            <div class="ci-icon-wrap"><i data-lucide="map-pin"></i></div>
+            <div class="ci-text">
+              <h4>Address</h4>
+              <p>Thakshila College, Sri Lanka</p>
+            </div>
+          </div>
+          <div class="contact-info-item glass">
+            <div class="ci-icon-wrap"><i data-lucide="mail"></i></div>
+            <div class="ci-text">
+              <h4>Email</h4>
+              <a href="mailto:tcmu@thakshila.edu.lk">tcmu@thakshila.edu.lk</a>
+            </div>
+          </div>
+          <div class="contact-info-item glass">
+            <div class="ci-icon-wrap"><i data-lucide="phone"></i></div>
+            <div class="ci-text">
+              <h4>Phone</h4>
+              <p>+94 XX XXX XXXX</p>
+            </div>
+          </div>
+          </div>
+          <div class="social-links" style="margin-top:14px;padding-left:4px">
+            <a href="#" class="soc-btn glass">
+              <i data-lucide="facebook"></i> Facebook
+            </a>
+            <a href="#" class="soc-btn glass">
+              <i data-lucide="instagram"></i> Instagram
+            </a>
+            <a href="#" class="soc-btn glass">
+              <i data-lucide="youtube"></i> YouTube
+            </a>
+          </div>
+        </div>
+
+        <!-- Contact form -->
+        <div class="glass-white" style="padding:36px;border-radius:20px">
+          <h3 style="font-family:'Roboto',sans-serif;font-size:1.3rem;font-weight:500;color:#111;margin-bottom:6px">Send a Message</h3>
+          <p style="font-family:'Roboto',sans-serif;font-size:0.82rem;font-weight:300;color:#aaa;margin-bottom:26px">We'll reply within 24 hours on school days.</p>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px">
+            <div>
+              <label class="f-label">First Name</label>
+              <input
+                type="text"
+                placeholder="Pasindu"
+                class="f-input"
+                :class="{ error: errors.firstName }"
+                v-model="form.firstName"
+              />
+              <p v-if="errors.firstName" style="color:#ef4444;font-size:0.7rem;margin-top:4px;font-family:'Roboto',sans-serif">Required</p>
+            </div>
+            <div>
+              <label class="f-label">Last Name</label>
+              <input
+                type="text"
+                placeholder="Silva"
+                class="f-input"
+                :class="{ error: errors.lastName }"
+                v-model="form.lastName"
+              />
+              <p v-if="errors.lastName" style="color:#ef4444;font-size:0.7rem;margin-top:4px;font-family:'Roboto',sans-serif">Required</p>
+            </div>
+          </div>
+
+          <div style="margin-bottom:14px">
+            <label class="f-label">Email Address</label>
+            <input
+              type="email"
+              placeholder="you@example.com"
+              class="f-input"
+              :class="{ error: errors.email }"
+              v-model="form.email"
+            />
+            <p v-if="errors.email" style="color:#ef4444;font-size:0.7rem;margin-top:4px;font-family:'Roboto',sans-serif">Valid email required</p>
+          </div>
+
+          <div style="margin-bottom:14px">
+            <label class="f-label">Subject</label>
+            <select class="f-input" v-model="form.subject" style="color:#555;cursor:pointer">
+              <option value="">Select a topic…</option>
+              <option>Join TCMU</option>
+              <option>Submit Work</option>
+              <option>Collaboration</option>
+              <option>General Inquiry</option>
+            </select>
+          </div>
+
+          <div style="margin-bottom:20px">
+            <label class="f-label">Message</label>
+            <textarea
+              rows="4"
+              placeholder="Your message…"
+              class="f-input"
+              style="resize:none"
+              :class="{ error: errors.message }"
+              v-model="form.message"
+            ></textarea>
+            <p v-if="errors.message" style="color:#ef4444;font-size:0.7rem;margin-top:4px;font-family:'Roboto',sans-serif">Required</p>
+          </div>
+
+          <button
+            @click="submitForm"
+            class="btn btn-solid"
+            style="width:100%;justify-content:center;padding:13px"
+            :disabled="submitting"
+          >
+            <i data-lucide="send" v-if="!submitting"></i>
+            <span>{{ submitting ? 'Sending…' : 'Submit' }}</span>
+          </button>
+
+          <p style="font-family:'Roboto',sans-serif;font-size:0.72rem;font-weight:300;color:#bbb;text-align:center;margin-top:14px">
+            <i data-lucide="lock" style="width:11px;height:11px;stroke:#ccc;display:inline;vertical-align:middle;margin-right:4px"></i>
+            Your details stay private and are never shared.
+          </p>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════════════════════════
+     FOOTER
+═════════════════════════════════════════════════════════════════ -->
+<footer>
+  <div class="footer-grid">
+
+    <!-- Brand -->
+    <div>
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+        <div style="width:32px;height:32px;background:rgba(255,255,255,0.1);border-radius:8px;display:flex;align-items:center;justify-content:center;font-family:'Roboto',sans-serif;font-weight:600;color:#fff;font-size:0.85rem">TC</div>
+        <div>
+          <div class="footer-brand-name">TCMU</div>
+        </div>
+      </div>
+      <div class="footer-brand-sub">Thakshila College Media Unit</div>
+      <p class="footer-brand-desc">Empowering students through photography, journalism, film and broadcasting since 2010.</p>
+    </div>
+
+    <!-- Navigate -->
+    <div>
+      <p class="footer-col-title">Navigate</p>
+      <ul class="footer-col-links">
+        <li><a href="#home"><i data-lucide="home"></i>Home</a></li>
+        <li><a href="#about"><i data-lucide="info"></i>About</a></li>
+        <li><a href="#gallery"><i data-lucide="image"></i>Gallery</a></li>
+        <li><a href="#team"><i data-lucide="users"></i>Team</a></li>
+        <li><a href="#contact"><i data-lucide="mail"></i>Contact</a></li>
+      </ul>
+    </div>
+
+    <!-- Activities -->
+    <div>
+      <p class="footer-col-title">Activities</p>
+      <ul class="footer-col-links">
+        <li><a href="#"><i data-lucide="camera"></i>Photography</a></li>
+        <li><a href="#"><i data-lucide="video"></i>Videography</a></li>
+        <li><a href="#"><i data-lucide="newspaper"></i>Journalism</a></li>
+        <li><a href="#"><i data-lucide="mic-2"></i>Broadcasting</a></li>
+      </ul>
+    </div>
+
+    <!-- Connect -->
+    <div>
+      <p class="footer-col-title">Connect</p>
+      <ul class="footer-col-links">
+        <li><a href="#"><i data-lucide="facebook"></i>Facebook</a></li>
+        <li><a href="#"><i data-lucide="instagram"></i>Instagram</a></li>
+        <li><a href="#"><i data-lucide="youtube"></i>YouTube</a></li>
+        <li><a href="mailto:tcmu@thakshila.edu.lk"><i data-lucide="mail"></i>Email Us</a></li>
+      </ul>
+    </div>
+
+  </div>
+  <div class="footer-bottom">
+<span class="footer-copy">
+  © <span id="current-year">2026</span> TCMU · Thakshila College Photographic Art Society. All rights reserved.
+</span>
+    <span class="footer-copy" style="display:flex;align-items:center;gap:5px">
+      <i data-lucide="heart" style="width:11px;height:11px;stroke:rgba(255,255,255,0.2)"></i>
+      Made by TCPAS Web Team
+    </span>
+  </div>
+</footer>
+
+<!-- Scroll to top -->
+<button id="scroll-top" aria-label="Back to top" onclick="window.scrollTo({top:0,behavior:'smooth'})">
+  <i data-lucide="chevron-up"></i>
+</button>
+
+<!-- ════════════════════════════════════════════════════════════════
+     SCRIPTS
+═════════════════════════════════════════════════════════════════ -->
+<script>
+/* ── Block right-click ─────────────────────────────────────────── */
+document.addEventListener('contextmenu', e => e.preventDefault());
+
+/* ── Lucide icons render ───────────────────────────────────────── */
+lucide.createIcons();
+
+/* ── AOS init ──────────────────────────────────────────────────── */
+AOS.init({
+  duration: 620,
+  once: true,
+  easing: 'ease-out-cubic',
+  offset: 60,
+});
+
+/* ── GSAP hero entrance ────────────────────────────────────────── */
+gsap.registerPlugin(ScrollTrigger);
+
+const heroTl = gsap.timeline({ delay: 0.1 });
+heroTl
+  .from('#hero-eyebrow', { opacity: 0, y: 18, duration: 0.6, ease: 'power2.out' })
+  .from('#hero-h1',      { opacity: 0, y: 28, duration: 0.7, ease: 'power2.out' }, '-=0.3')
+  .from('#hero-sub',     { opacity: 0, y: 18, duration: 0.5, ease: 'power2.out' }, '-=0.35')
+  .from('#hero-actions', { opacity: 0, y: 14, duration: 0.5, ease: 'power2.out' }, '-=0.25')
+  .from('#hero-card',    { opacity: 0, x: 16, duration: 0.5, ease: 'power2.out' }, '-=0.4');
+
+/* ── Navbar scroll handling ────────────────────────────────────── */
+const nav = document.getElementById('nav');
+window.addEventListener('scroll', () => {
+  nav.classList.toggle('scrolled', window.scrollY > 30);
+  const st = document.getElementById('scroll-top');
+  st.classList.toggle('show', window.scrollY > 400);
+});
+
+/* ── Hamburger ─────────────────────────────────────────────────── */
+document.getElementById('hbg').addEventListener('click', () => {
+  document.getElementById('mm').classList.toggle('open');
+  lucide.createIcons(); // re-render icons in mobile menu after open
+});
+document.querySelectorAll('#mm a').forEach(a =>
+  a.addEventListener('click', () => document.getElementById('mm').classList.remove('open'))
+);
+
+/* ── Vanilla Tilt (3D card hover) ──────────────────────────────── */
+VanillaTilt.init(document.querySelectorAll('[data-tilt]'), {
+  max: 7,
+  speed: 400,
+  glare: true,
+  'max-glare': 0.08,
+});
+
+/* ── Vue 3 — Gallery App ───────────────────────────────────────── */
+const { createApp, ref, computed } = Vue;
+
+const GalleryApp = createApp({
+  setup() {
+    const activeCat = ref('all');
+
+    const categories = [
+      { value: 'all',   label: 'All',         icon: '&#9673;' },
+      { value: 'photo', label: 'Photography',  icon: '📸' },
+      { value: 'event', label: 'Events',       icon: '🎉' },
+      { value: 'film',  label: 'Film',         icon: '🎬' },
+    ];
+
+    const galleryItems = [
+      { id: 1, cat: 'photo', label: 'Morning Light Series',  emoji: '📸' },
+      { id: 2, cat: 'event', label: 'Annual Day 2024',       emoji: '🎉' },
+      { id: 3, cat: 'film',  label: 'Short Film — Roots',    emoji: '🎬' },
+      { id: 4, cat: 'photo', label: 'Nature Walk Series',    emoji: '🌿' },
+      { id: 5, cat: 'event', label: 'Sports Day 2024',       emoji: '⚽' },
+    ];
+
+    const filteredItems = computed(() =>
+      activeCat.value === 'all'
+        ? galleryItems
+        : galleryItems.filter(i => i.cat === activeCat.value)
+    );
+
+    function openItem(item) {
+      Swal.fire({
+        title: item.label,
+        html: `
+          <div style="font-family:'Roboto',sans-serif;font-size:5rem;margin:10px 0 6px">${item.emoji}</div>
+          <p style="font-family:'Roboto',sans-serif;font-size:0.85rem;font-weight:300;color:#888;line-height:1.7">
+            Replace this placeholder with your actual photo by adding images to
+          </p>`,
+        showCloseButton: true,
+        showConfirmButton: false,
+        backdrop: 'rgba(0,0,0,0.6)',
+        customClass: {
+          popup: 'swal-glass-popup',
+        },
+      });
+    }
+
+    return { activeCat, categories, galleryItems, filteredItems, openItem };
+  }
+});
+
+GalleryApp.mount('#gallery-app');
+
+/* ── Vue 3 — Contact Form App ──────────────────────────────────── */
+const ContactApp = createApp({
+  setup() {
+    const form = ref({
+      firstName: '',
+      lastName:  '',
+      email:     '',
+      subject:   '',
+      message:   '',
+    });
+
+    const errors = ref({});
+    const submitting = ref(false);
+
+    function validate() {
+      const e = {};
+      if (!form.value.firstName.trim()) e.firstName = true;
+      if (!form.value.lastName.trim())  e.lastName  = true;
+      if (!form.value.email.trim() || !/\S+@\S+\.\S+/.test(form.value.email)) e.email = true;
+      if (!form.value.message.trim())   e.message   = true;
+      errors.value = e;
+      return Object.keys(e).length === 0;
+    }
+
+    async function submitForm() {
+      if (!validate()) {
+        Swal.fire({
+          icon: 'warning',
+          title: 'Hold on!',
+          text: 'Please fill in all required fields.',
+          confirmButtonColor: '#111',
+          confirmButtonText: 'Got it',
+          fontFamily: "'Roboto', sans-serif",
+        });
+        return;
+      }
+
+      submitting.value = true;
+
+      /* Simulate network delay */
+      await new Promise(r => setTimeout(r, 1400));
+
+      submitting.value = false;
+
+      Swal.fire({
+        icon: 'success',
+        title: 'Message Sent!',
+        html: `<p style="font-family:'Roboto',sans-serif;font-size:0.88rem;color:#666;font-weight:300">
+                 Thanks <strong style="color:#111">${form.value.firstName}</strong>! We'll get back to you within 24 hours.
+               </p>`,
+        confirmButtonColor: '#111',
+        confirmButtonText: 'Great, thanks!',
+      });
+
+      /* Reset form */
+      form.value = { firstName:'', lastName:'', email:'', subject:'', message:'' };
+      errors.value = {};
+      lucide.createIcons();
+    }
+
+    return { form, errors, submitting, submitForm };
+  }
+});
+
+ContactApp.mount('#contact-app');
+
+/* ── Re-render Lucide icons after Vue mounts ───────────────────── */
+setTimeout(() => lucide.createIcons(), 200);
+</script>
+
+<!-- SweetAlert custom glass popup style -->
+<style>
+  .swal-glass-popup {
+    border-radius: 20px !important;
+    backdrop-filter: blur(20px) !important;
+    background: rgba(255,255,255,0.88) !important;
+    border: 1px solid rgba(255,255,255,0.7) !important;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.15) !important;
+    font-family: 'Roboto', sans-serif !important;
+  }
+  .swal2-title {
+    font-family: 'Roboto', sans-serif !important;
+    font-weight: 400 !important;
+    color: #111 !important;
+  }
+  .swal2-confirm {
+    border-radius: 10px !important;
+    font-family: 'Roboto', sans-serif !important;
+    font-weight: 500 !important;
+    letter-spacing: 0.04em !important;
+    padding: 10px 28px !important;
+  }
+  /* AOS delay helpers */
+  [data-aos-delay="60"]  { transition-delay: 60ms !important; }
+  [data-aos-delay="80"]  { transition-delay: 80ms !important; }
+  [data-aos-delay="120"] { transition-delay: 120ms !important; }
+</style>
+
+</body>
+</html>
