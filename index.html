@@ -708,7 +708,7 @@
     }
 
     /* ─────────────────────────────────────────────────────────────
-       GALLERY — Vue-powered
+       GALLERY — Vue-powered with Unsplash images
     ─────────────────────────────────────────────────────────────── */
     .gallery-filter-bar {
       display: flex;
@@ -730,27 +730,25 @@
       cursor: pointer;
       transition: var(--transition);
       letter-spacing: 0.02em;
+      background: rgba(255,255,255,0.18);
+      backdrop-filter: blur(10px);
+      color: #444;
     }
 
-    .gfb svg {
-      width: 12px;
-      height: 12px;
-      stroke: currentColor;
-      fill: none;
-    }
+    .gfb svg { width: 12px; height: 12px; stroke: currentColor; fill: none; }
 
-    .gfb.active,
-    .gfb:hover {
+    .gfb.active, .gfb:hover {
       background: var(--black);
       color: #fff;
       border-color: var(--black);
     }
 
+    /* Masonry-style gallery grid */
     .gallery-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      grid-template-rows: 220px 220px;
       gap: 10px;
+      grid-auto-rows: 200px;
     }
 
     .gal-cell {
@@ -759,63 +757,125 @@
       cursor: pointer;
       position: relative;
       background: #1a1a1a;
-      transition: transform 0.3s ease;
+      transition: transform 0.32s ease, box-shadow 0.32s ease;
     }
 
-    .gal-cell:first-child {
+    /* Featured (first) item spans 2 cols + 2 rows */
+    .gal-cell.featured {
       grid-column: span 2;
       grid-row: span 2;
     }
 
-    .gal-cell:hover {
-      transform: scale(1.01);
-      box-shadow: 0 12px 36px rgba(0,0,0,0.2);
+    /* Tall items span 2 rows */
+    .gal-cell.tall {
+      grid-row: span 2;
     }
 
-    .gal-inner {
+    .gal-cell:hover {
+      transform: scale(1.015);
+      box-shadow: 0 16px 40px rgba(0,0,0,0.25);
+      z-index: 2;
+    }
+
+    /* The actual image */
+    .gal-img {
       width: 100%;
       height: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 3.5rem;
-      opacity: 0.3;
-      transition: transform 0.55s ease, opacity 0.35s;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.55s ease;
     }
 
-    .gal-cell:first-child .gal-inner { font-size: 5.5rem; }
-
-    .gal-cell:hover .gal-inner {
+    .gal-cell:hover .gal-img {
       transform: scale(1.07);
-      opacity: 0.45;
     }
 
+    /* Gradient overlay that appears on hover */
     .gal-overlay {
       position: absolute;
       inset: 0;
-      background: linear-gradient(to top, rgba(0,0,0,0.72) 0%, transparent 55%);
+      background: linear-gradient(
+        to top,
+        rgba(0,0,0,0.75) 0%,
+        rgba(0,0,0,0.2)  50%,
+        transparent      100%
+      );
       display: flex;
-      align-items: flex-end;
+      flex-direction: column;
+      justify-content: flex-end;
       padding: 16px;
       opacity: 0;
-      transition: opacity 0.3s;
+      transition: opacity 0.3s ease;
     }
 
-    .gal-cell:hover .gal-overlay {
-      opacity: 1;
-    }
+    .gal-cell:hover .gal-overlay { opacity: 1; }
 
-    .gal-tag {
+    .gal-label-text {
       font-family: 'Roboto', sans-serif;
-      font-size: 0.72rem;
+      font-size: 0.8rem;
       font-weight: 500;
       color: #fff;
-      background: rgba(0,0,0,0.45);
+      line-height: 1.3;
+      margin-bottom: 4px;
+    }
+
+    .gal-cat-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-family: 'Roboto', sans-serif;
+      font-size: 0.65rem;
+      font-weight: 500;
+      color: rgba(255,255,255,0.75);
+      background: rgba(0,0,0,0.4);
       backdrop-filter: blur(6px);
       -webkit-backdrop-filter: blur(6px);
       border: 1px solid rgba(255,255,255,0.15);
-      padding: 5px 12px;
-      border-radius: 6px;
+      padding: 3px 10px;
+      border-radius: 9999px;
+      width: fit-content;
+    }
+
+    /* Expand icon badge top-right */
+    .gal-expand {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: rgba(0,0,0,0.45);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(255,255,255,0.15);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transition: opacity 0.25s;
+    }
+
+    .gal-cell:hover .gal-expand { opacity: 1; }
+
+    .gal-expand svg {
+      width: 14px;
+      height: 14px;
+      stroke: #fff;
+      fill: none;
+    }
+
+    /* Loading skeleton shimmer */
+    .gal-skeleton {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, #e8e8e8 25%, #f0f0f0 50%, #e8e8e8 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.4s infinite;
+    }
+
+    @keyframes shimmer {
+      0%   { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
     }
 
     /* Gallery empty state */
@@ -826,6 +886,154 @@
       color: #aaa;
       font-size: 0.88rem;
       font-weight: 300;
+      border-radius: 14px;
+    }
+
+    /* ── LIGHTBOX ───────────────────────────────────────────────── */
+    .lightbox-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: rgba(0, 0, 0, 0.92);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      animation: lb-in 0.22s ease;
+    }
+
+    @keyframes lb-in {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+
+    .lightbox-panel {
+      position: relative;
+      max-width: 900px;
+      width: 100%;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 32px 80px rgba(0,0,0,0.6);
+      animation: lb-scale 0.25s cubic-bezier(0.34,1.56,0.64,1);
+    }
+
+    @keyframes lb-scale {
+      from { transform: scale(0.9); opacity: 0; }
+      to   { transform: scale(1);   opacity: 1; }
+    }
+
+    .lightbox-img {
+      width: 100%;
+      max-height: 70vh;
+      object-fit: cover;
+      display: block;
+    }
+
+    .lightbox-info {
+      padding: 20px 24px;
+      background: rgba(15,15,15,0.95);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .lb-title {
+      font-family: 'Roboto', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 500;
+      color: #fff;
+    }
+
+    .lb-meta {
+      font-family: 'Roboto', sans-serif;
+      font-size: 0.75rem;
+      font-weight: 300;
+      color: rgba(255,255,255,0.45);
+      margin-top: 3px;
+    }
+
+    .lb-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .lb-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: 'Roboto', sans-serif;
+      font-size: 0.75rem;
+      font-weight: 500;
+      padding: 8px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      text-decoration: none;
+      border: none;
+      transition: var(--transition);
+    }
+
+    .lb-btn svg { width: 13px; height: 13px; stroke: currentColor; fill: none; }
+
+    .lb-btn-close {
+      background: rgba(255,255,255,0.1);
+      color: rgba(255,255,255,0.7);
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+
+    .lb-btn-close:hover {
+      background: rgba(255,255,255,0.18);
+      color: #fff;
+    }
+
+    .lb-btn-unsplash {
+      background: #fff;
+      color: #111;
+    }
+
+    .lb-btn-unsplash:hover {
+      background: #f0f0f0;
+    }
+
+    /* Lightbox prev/next arrows */
+    .lb-arrow {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.15);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: var(--transition);
+      z-index: 10;
+    }
+
+    .lb-arrow:hover {
+      background: rgba(255,255,255,0.22);
+      border-color: rgba(255,255,255,0.3);
+    }
+
+    .lb-arrow svg { width: 18px; height: 18px; stroke: #fff; fill: none; }
+
+    .lb-prev { left: -60px; }
+    .lb-next { right: -60px; }
+
+    @media (max-width: 1060px) {
+      .lb-prev { left: 12px; }
+      .lb-next { right: 12px; }
     }
 
     /* ─────────────────────────────────────────────────────────────
@@ -1188,9 +1396,8 @@
       .team-grid      { grid-template-columns: repeat(2, 1fr); }
       .contact-grid   { grid-template-columns: 1fr; }
       .footer-grid    { grid-template-columns: 1fr 1fr; }
-      .gallery-grid   { grid-template-columns: 1fr 1fr; grid-template-rows: auto; }
-      .gal-cell:first-child { grid-column: span 2; height: 240px; }
-      .gal-cell       { height: 160px; }
+      .gallery-grid   { grid-template-columns: 1fr 1fr; grid-auto-rows: 180px; }
+      .gal-cell.featured { grid-column: span 2; }
       .history-grid   { grid-template-columns: 1fr !important; }
     }
 
@@ -1199,10 +1406,12 @@
       .hbg            { display: flex; }
       .act-grid       { grid-template-columns: 1fr; }
       .team-grid      { grid-template-columns: repeat(2, 1fr); }
-      .gallery-grid   { grid-template-columns: 1fr; }
-      .gal-cell:first-child { grid-column: span 1; }
+      .gallery-grid   { grid-template-columns: 1fr 1fr; grid-auto-rows: 150px; }
+      .gal-cell.featured { grid-column: span 2; }
       .footer-grid    { grid-template-columns: 1fr; }
       .hero-glass-card { display: none; }
+      .lb-prev        { left: 8px; }
+      .lb-next        { right: 8px; }
     }
   </style>
 </head>
@@ -1297,7 +1506,7 @@
   <!-- Floating status card -->
   <div class="hero-glass-card glass-dark" id="hero-card">
     <div class="pulse-dot"></div>
-    <span>Active · 2025 School Year</span>
+    <span>Active · 2026 School Year</span>
   </div>
 
   <!-- Hero content -->
@@ -1305,6 +1514,7 @@
     <p class="hero-eyebrow" id="hero-eyebrow">
       Thakshila College &nbsp;·&nbsp; Est. 1995
     </p>
+
     <h1 class="hero-h1" id="hero-h1">
       Telling the stories<br>
       <em>of our school.</em>
@@ -1365,7 +1575,7 @@
           <i data-lucide="video"></i>
         </div>
         <h3>Videography</h3>
-        <p>school documentaries and event coverage — full production from script to final edit.</p>
+        <p>Short films, school documentaries and event coverage — full production from script to final edit.</p>
       </div>
 
       <div class="act-card glass" data-tilt data-tilt-max="8" data-tilt-speed="400">
@@ -1373,7 +1583,7 @@
           <i data-lucide="newspaper"></i>
         </div>
         <h3>Journalism</h3>
-        <p>School newspaper,interview techniques and ethical reporting skills.</p>
+        <p>School newspaper, digital e-magazine, interview techniques and ethical reporting skills.</p>
       </div>
 
       <div class="act-card glass" data-tilt data-tilt-max="8" data-tilt-speed="400">
@@ -1411,7 +1621,7 @@
 
       <div class="timeline">
         <div class="tl-item glass">
-          <div class="tl-year-badge">2010</div>
+          <div class="tl-year-badge">1995</div>
           <div class="tl-dot-col">
             <div class="tl-dot"></div>
             <div class="tl-line-seg"></div>
@@ -1475,59 +1685,136 @@
 </section>
 
 <!-- ════════════════════════════════════════════════════════════════
-     GALLERY — Vue 3 App
+     GALLERY — Vue 3 App with Unsplash images
 ═════════════════════════════════════════════════════════════════ -->
 <section id="gallery" style="padding:88px 0; background:rgba(245,247,250,0.65); backdrop-filter:blur(6px);">
   <div class="wrap">
 
-    <div style="display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:16px;margin-bottom:24px" data-aos="fade-up">
+    <div style="display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:16px;margin-bottom:28px" data-aos="fade-up">
       <div>
         <div class="sec-label">
           <i data-lucide="image"></i>
           Gallery
         </div>
         <h2 class="sec-title">Our Work</h2>
+        <p style="font-family:'Roboto',sans-serif;font-size:0.82rem;font-weight:300;color:#888;margin-top:8px;line-height:1.6">A selection of photography, events and film work by TCMU students.</p>
       </div>
-      <p style="font-family:'Roboto',sans-serif;font-size:0.78rem;font-weight:300;color:#bbb">
-        Add photos to <code style="background:rgba(0,0,0,0.06);padding:2px 8px;border-radius:4px;font-size:0.72rem">/public/images/</code>
-      </p>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px">
+        <span style="font-family:'Roboto',sans-serif;font-size:0.7rem;font-weight:300;color:#bbb">{{ filteredItems.length }} photos</span>
+      </div>
     </div>
 
     <!-- Vue Gallery App -->
     <div id="gallery-app" data-aos="fade-up" data-aos-delay="60">
 
+      <!-- Filter buttons -->
       <div class="gallery-filter-bar">
         <button
           v-for="cat in categories"
           :key="cat.value"
-          class="gfb glass"
+          class="gfb"
           :class="{ active: activeCat === cat.value }"
-          @click="activeCat = cat.value"
+          @click="setCategory(cat.value)"
         >
-          <span v-html="cat.icon"></span>
-          {{ cat.label }}
+          {{ cat.icon }} {{ cat.label }}
         </button>
       </div>
 
-      <div class="gallery-grid">
-        <template v-if="filteredItems.length">
-          <div
-            v-for="(item, i) in filteredItems"
-            :key="item.id"
-            class="gal-cell"
-            @click="openItem(item)"
-          >
-            <div class="gal-inner">{{ item.emoji }}</div>
-            <div class="gal-overlay">
-              <span class="gal-tag">{{ item.label }}</span>
+      <!-- Masonry grid -->
+      <div class="gallery-grid" v-if="filteredItems.length">
+        <div
+          v-for="(item, i) in filteredItems"
+          :key="item.id"
+          class="gal-cell"
+          :class="{ featured: i === 0, tall: item.tall && i !== 0 }"
+          @click="openLightbox(i)"
+        >
+          <!-- Skeleton shown while image loads -->
+          <div class="gal-skeleton" v-if="item.loading"></div>
+
+          <!-- Real Unsplash image -->
+          <img
+            :src="item.thumb"
+            :alt="item.label"
+            class="gal-img"
+            @load="item.loading = false"
+            @error="item.loading = false"
+          />
+
+          <!-- Hover overlay -->
+          <div class="gal-overlay">
+            <div>
+              <div class="gal-label-text">{{ item.label }}</div>
+              <div class="gal-cat-badge">{{ item.catIcon }} {{ item.catLabel }}</div>
             </div>
           </div>
-        </template>
-        <div v-else class="gallery-empty glass" style="border-radius:14px;padding:50px;grid-column:span 3">
-          <i data-lucide="search-x" style="width:36px;height:36px;stroke:#ccc;display:block;margin:0 auto 12px"></i>
-          <p>No items in this category yet.</p>
+
+          <!-- Expand icon -->
+          <div class="gal-expand">
+            <svg viewBox="0 0 24 24" stroke-width="2"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+          </div>
         </div>
       </div>
+
+      <!-- Empty state -->
+      <div v-else class="gallery-empty glass">
+        <svg viewBox="0 0 24 24" style="width:36px;height:36px;stroke:#ccc;fill:none;display:block;margin:0 auto 12px;stroke-width:1.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/><path d="m8 11 3 3 5-5" style="opacity:.4"/></svg>
+        <p>No photos in this category yet.</p>
+      </div>
+
+      <!-- ── LIGHTBOX ───────────────────────────────────────────── -->
+      <teleport to="body">
+        <div
+          class="lightbox-backdrop"
+          v-if="lightbox.open"
+          @click.self="closeLightbox"
+        >
+          <div class="lightbox-panel">
+
+            <!-- Prev arrow -->
+            <button class="lb-arrow lb-prev" @click="prevPhoto" v-if="filteredItems.length > 1">
+              <svg viewBox="0 0 24 24" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+            </button>
+
+            <!-- Next arrow -->
+            <button class="lb-arrow lb-next" @click="nextPhoto" v-if="filteredItems.length > 1">
+              <svg viewBox="0 0 24 24" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
+
+            <!-- Full image -->
+            <img
+              :src="currentItem.full"
+              :alt="currentItem.label"
+              class="lightbox-img"
+              @error="e => e.target.src = currentItem.thumb"
+            />
+
+            <!-- Info bar -->
+            <div class="lightbox-info">
+              <div>
+                <div class="lb-title">{{ currentItem.label }}</div>
+                <div class="lb-meta">{{ currentItem.catIcon }} {{ currentItem.catLabel }} &nbsp;·&nbsp; Photo by {{ currentItem.author }} on Unsplash</div>
+              </div>
+              <div class="lb-actions">
+                <a
+                  :href="currentItem.unsplashUrl"
+                  target="_blank"
+                  rel="noopener"
+                  class="lb-btn lb-btn-unsplash"
+                >
+                  <svg viewBox="0 0 24 24" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                  View on Facebook
+                </a>
+                <button class="lb-btn lb-btn-close" @click="closeLightbox">
+                  <svg viewBox="0 0 24 24" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                  Close
+                </button>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </teleport>
 
     </div>
   </div>
@@ -1555,8 +1842,8 @@
       </span>
       <div class="team-grid">
         <div class="team-card glass" data-tilt data-tilt-max="6">
-          <div class="team-av">UDR</div>
-          <h4>Mr.Udhitha Prasanna Ranaweera</h4>
+          <div class="team-av">UP</div>
+          <h4>Mr. Udhitha Prasanna Ranaweera</h4>
           <p>Faculty Advisor</p>
         </div>
         <div class="team-card glass" data-tilt data-tilt-max="6">
@@ -1566,7 +1853,7 @@
         </div>
         <div class="team-card glass" data-tilt data-tilt-max="6">
           <div class="team-av">MV</div>
-          <h4>Mithila Vidhumitha</h4>
+          <h4>Mithila Vidumitha</h4>
           <p>Vice President</p>
         </div>
         <div class="team-card glass" data-tilt data-tilt-max="6">
@@ -1590,14 +1877,19 @@
           <p>Lead Photographer</p>
         </div>
         <div class="team-card glass" data-tilt data-tilt-max="6">
-          <div class="team-av">KR</div>
-          <h4>Kavindu Rashmika</h4>
+          <div class="team-av">SS</div>
+          <h4>Sandaru Samarasekara</h4>
           <p>Photographer</p>
         </div>
         <div class="team-card glass" data-tilt data-tilt-max="6">
           <div class="team-av">YC</div>
           <h4>Yenal Chelaka</h4>
           <p>Photo Editor</p>
+        </div>
+                <div class="team-card glass" data-tilt data-tilt-max="6">
+          <div class="team-av">DS</div>
+          <h4>Danuja Sethika</h4>
+          <p>Photographer</p>
         </div>
       </div>
     </div>
@@ -1611,17 +1903,17 @@
       <div class="team-grid">
         <div class="team-card glass" data-tilt data-tilt-max="6">
           <div class="team-av">MV</div>
-          <h4>Mithila Vidhumitha</h4>
+          <h4>Mithila Vidumitha</h4>
           <p>Director</p>
         </div>
         <div class="team-card glass" data-tilt data-tilt-max="6">
-          <div class="team-av">AK</div>
-          <h4>Adis Kodikara</h4>
+          <div class="team-av">KR</div>
+          <h4>Kavindu Rashmika</h4>
           <p>Cinematographer</p>
         </div>
         <div class="team-card glass" data-tilt data-tilt-max="6">
-          <div class="team-av">DS</div>
-          <h4>Danuja Sethika</h4>
+          <div class="team-av">AA</div>
+          <h4>Abhiru Anuhas</h4>
           <p>Video Editor</p>
         </div>
       </div>
@@ -1654,14 +1946,14 @@
             <div class="ci-icon-wrap"><i data-lucide="map-pin"></i></div>
             <div class="ci-text">
               <h4>Address</h4>
-              <p>Thakshila College, Sri Lanka</p>
+              <p>Sri Bodhi Road, Gampaha, Sri Lanka</p>
             </div>
           </div>
           <div class="contact-info-item glass">
             <div class="ci-icon-wrap"><i data-lucide="mail"></i></div>
             <div class="ci-text">
               <h4>Email</h4>
-              <a href="mailto:tcpasnew@gmail.com">tcpasnew@gmail.com</a>
+              <a href="mailto:tcmu@thakshila.edu.lk">tcmu@thakshila.edu.lk</a>
             </div>
           </div>
           <div class="contact-info-item glass">
@@ -1673,7 +1965,7 @@
           </div>
           </div>
           <div class="social-links" style="margin-top:14px;padding-left:4px">
-            <a href="https://www.facebook.com/thakshilianz" class="soc-btn glass">
+            <a href="https://www.facebook.com/tcmediaunit" class="soc-btn glass">
               <i data-lucide="facebook"></i> Facebook
             </a>
             <a href="#" class="soc-btn glass">
@@ -1817,7 +2109,7 @@
     <div>
       <p class="footer-col-title">Connect</p>
       <ul class="footer-col-links">
-        <li><a href="https://www.facebook.com/thakshilianz"><i data-lucide="facebook"></i>Facebook</a></li>
+        <li><a href="https://www.facebook.com/tcmediaunit"><i data-lucide="facebook"></i>Facebook</a></li>
         <li><a href="#"><i data-lucide="instagram"></i>Instagram</a></li>
         <li><a href="https://www.youtube.com/@TCGampaha"><i data-lucide="youtube"></i>YouTube</a></li>
         <li><a href="mailto:tcpasnew@gmail.com"><i data-lucide="mail"></i>Email Us</a></li>
@@ -1826,9 +2118,7 @@
 
   </div>
   <div class="footer-bottom">
-<span class="footer-copy">
-  © <span id="current-year">2026</span> TCMU · Thakshila College Photographic Art Society. All rights reserved.
-</span>
+    <span class="footer-copy">© 2026 TCMU · Thakshila College Photographic Art Society. All rights reserved.</span>
     <span class="footer-copy" style="display:flex;align-items:center;gap:5px">
       <i data-lucide="heart" style="width:11px;height:11px;stroke:rgba(255,255,255,0.2)"></i>
       Made by TCPAS Web Team
@@ -1895,27 +2185,85 @@ VanillaTilt.init(document.querySelectorAll('[data-tilt]'), {
   'max-glare': 0.08,
 });
 
-/* ── Vue 3 — Gallery App ───────────────────────────────────────── */
-const { createApp, ref, computed } = Vue;
+/* ── Vue 3 — Gallery App (Unsplash images + lightbox) ─────────── */
+const { createApp, ref, computed, reactive, onMounted, onUnmounted } = Vue;
 
 const GalleryApp = createApp({
   setup() {
     const activeCat = ref('all');
 
     const categories = [
-      { value: 'all',   label: 'All',         icon: '&#9673;' },
-      { value: 'photo', label: 'Photography',  icon: '📸' },
-      { value: 'event', label: 'Events',       icon: '🎉' },
-      { value: 'film',  label: 'Film',         icon: '🎬' },
+      { value: 'all',    label: 'All',          icon: '⬤'  },
+      { value: 'photo',  label: 'Photography',   icon: '📷' },
+      { value: 'event',  label: 'Events',        icon: '🎉' },
     ];
 
-    const galleryItems = [
-      { id: 1, cat: 'photo', label: 'Morning Light Series',  emoji: '📸' },
-      { id: 2, cat: 'event', label: 'Annual Day 2024',       emoji: '🎉' },
-      { id: 3, cat: 'film',  label: 'Short Film — Roots',    emoji: '🎬' },
-      { id: 4, cat: 'photo', label: 'Nature Walk Series',    emoji: '🌿' },
-      { id: 5, cat: 'event', label: 'Sports Day 2024',       emoji: '⚽' },
-    ];
+    /* ── Gallery items — real Unsplash URLs ──────────────────────
+       thumb  = w=600  (fast grid preview)
+       full   = w=1400 (lightbox quality)
+    ────────────────────────────────────────────────────────────── */
+    const galleryItems = reactive([
+      {
+        id: 1, cat: 'photo', tall: false,
+        label: 'New Room Opening Ceremony',
+        catIcon: '📷', catLabel: 'Photography',
+        author: 'TCPAS',
+        thumb:       'https://scontent.fcmb1-2.fna.fbcdn.net/v/t39.30808-6/613517414_1693598681758214_4799843724653471094_n.jpg?_nc_cat=111&ccb=1-7&_nc_sid=7b2446&_nc_ohc=yC1x8nGJoCwQ7kNvwENEaFh&_nc_oc=AdlQZaPH4X5A7K8s7dPydYVwyUW2fH1BYtSNjfh0Mqkda5p0-BPNiR8kbpeKdLSz0xQ&_nc_zt=23&_nc_ht=scontent.fcmb1-2.fna&_nc_gid=t6WXQiuhIEYuhrm3N_kEVA&_nc_ss=8&oh=00_Afze7TLyuBFIPOf86aXd_zmobabOzW3nt7t9dI0BN4ykRg&oe=69AB5427',
+        full:        'https://scontent.fcmb1-2.fna.fbcdn.net/v/t39.30808-6/613517414_1693598681758214_4799843724653471094_n.jpg?_nc_cat=111&ccb=1-7&_nc_sid=7b2446&_nc_ohc=yC1x8nGJoCwQ7kNvwENEaFh&_nc_oc=AdlQZaPH4X5A7K8s7dPydYVwyUW2fH1BYtSNjfh0Mqkda5p0-BPNiR8kbpeKdLSz0xQ&_nc_zt=23&_nc_ht=scontent.fcmb1-2.fna&_nc_gid=t6WXQiuhIEYuhrm3N_kEVA&_nc_ss=8&oh=00_Afze7TLyuBFIPOf86aXd_zmobabOzW3nt7t9dI0BN4ykRg&oe=69AB5427',
+        unsplashUrl: 'https://www.facebook.com/photo/?fbid=1693598675091548&set=pcb.1693598831758199',
+        loading: true,
+      },
+      {
+        id: 2, cat: 'event', tall: false,
+        label: 'Annual Day Celebration',
+        catIcon: '🎉', catLabel: 'Events',
+        author: 'Matheus Ferrero',
+        thumb:       'https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=600&q=80&auto=format&fit=crop',
+        full:        'https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=1400&q=90&auto=format&fit=crop',
+        unsplashUrl: 'https://unsplash.com/photos/OyUvnGVPvCw',
+        loading: true,
+      },
+      {
+        id: 3, cat: 'film', tall: true,
+        label: 'Children Day - 2025',
+        catIcon: '🎬', catLabel: 'Film & Video',
+        author: 'TCPAS',
+        thumb:       'https://scontent.fcmb1-2.fna.fbcdn.net/v/t39.30808-6/557884345_1607053147079435_6314107990891011519_n.jpg?_nc_cat=108&ccb=1-7&_nc_sid=7b2446&_nc_ohc=NY6729kPoWQQ7kNvwGt21Rb&_nc_oc=AdniPyAOHXoAv3S1D1hAhzJrxfrMVRo3Rt2GxmnzW8BnN-DSau_fn9KPbnL-hpHJZso&_nc_zt=23&_nc_ht=scontent.fcmb1-2.fna&_nc_gid=QWiTuWAdd870QASW2TdEKg&_nc_ss=8&oh=00_AfyqXimo1L5c4TiNMTfXK0Oox7NCvUhn7C9Lg_czX78X2Q&oe=69AB36BC',
+        full:        'https://scontent.fcmb1-2.fna.fbcdn.net/v/t39.30808-6/557884345_1607053147079435_6314107990891011519_n.jpg?_nc_cat=108&ccb=1-7&_nc_sid=7b2446&_nc_ohc=NY6729kPoWQQ7kNvwGt21Rb&_nc_oc=AdniPyAOHXoAv3S1D1hAhzJrxfrMVRo3Rt2GxmnzW8BnN-DSau_fn9KPbnL-hpHJZso&_nc_zt=23&_nc_ht=scontent.fcmb1-2.fna&_nc_gid=QWiTuWAdd870QASW2TdEKg&_nc_ss=8&oh=00_AfyqXimo1L5c4TiNMTfXK0Oox7NCvUhn7C9Lg_czX78X2Q&oe=69AB36BC',
+        unsplashUrl: 'https://www.facebook.com/photo/?fbid=1607053143746102&set=pcb.1607054747079275',
+        loading: true,
+      },
+      {
+        id: 5, cat: 'event', tall: false,
+        label: 'Pirith Day - 2025',
+        catIcon: '🎉', catLabel: 'Events',
+        author: 'TCPAS',
+        thumb:       'https://scontent.fcmb1-2.fna.fbcdn.net/v/t39.30808-6/557317965_1607954956989254_4796463208514740790_n.jpg?_nc_cat=100&ccb=1-7&_nc_sid=7b2446&_nc_ohc=Pz5KemM-9sYQ7kNvwGazYLN&_nc_oc=AdmkULC3l5HoUAyHafsGXJS6kcfkmDPPzTHD-B4KYvOCFvKtztSl5J7DvrjYCoSB3u8&_nc_zt=23&_nc_ht=scontent.fcmb1-2.fna&_nc_gid=kQXvQkcmaLWmiwKg2rCXBQ&_nc_ss=8&oh=00_AfzWBuSaMOajW9O5ma3w9y3pTTA2YwrtPtegjxTIVKeUjA&oe=69AB561D',
+        full:        'https://scontent.fcmb1-2.fna.fbcdn.net/v/t39.30808-6/557317965_1607954956989254_4796463208514740790_n.jpg?_nc_cat=100&ccb=1-7&_nc_sid=7b2446&_nc_ohc=Pz5KemM-9sYQ7kNvwGazYLN&_nc_oc=AdmkULC3l5HoUAyHafsGXJS6kcfkmDPPzTHD-B4KYvOCFvKtztSl5J7DvrjYCoSB3u8&_nc_zt=23&_nc_ht=scontent.fcmb1-2.fna&_nc_gid=kQXvQkcmaLWmiwKg2rCXBQ&_nc_ss=8&oh=00_AfzWBuSaMOajW9O5ma3w9y3pTTA2YwrtPtegjxTIVKeUjA&oe=69AB561D',
+        unsplashUrl: 'https://www.facebook.com/photo?fbid=1607953480322735&set=pcb.1607954610322622',
+        loading: true,
+      },
+      {
+        id: 6, cat: 'photo', tall: false,
+        label: 'BizNova 2025',
+        catIcon: '📷', catLabel: 'Photography',
+        author: 'TCPAS',
+        thumb:       'https://scontent.fcmb1-2.fna.fbcdn.net/v/t39.30808-6/576933739_1639590287159054_3375270839412515940_n.jpg?_nc_cat=110&ccb=1-7&_nc_sid=7b2446&_nc_ohc=J04NFNSJKXcQ7kNvwFJoTjR&_nc_oc=AdnIgA3a5u4iORqDevtGKrUAuRlMSztxUSoe_m-jXihmj_kwwBa-DfjawrkkUrbHCnY&_nc_zt=23&_nc_ht=scontent.fcmb1-2.fna&_nc_gid=xAraP2zGLO9Adjcw7Yf0iw&_nc_ss=8&oh=00_Afym6wiEwXBliBUO2H3B3N_BQkJVbdrjechO0ZKx4qU5JQ&oe=69AB4AF1',
+        full:        'https://scontent.fcmb1-2.fna.fbcdn.net/v/t39.30808-6/576933739_1639590287159054_3375270839412515940_n.jpg?_nc_cat=110&ccb=1-7&_nc_sid=7b2446&_nc_ohc=J04NFNSJKXcQ7kNvwFJoTjR&_nc_oc=AdnIgA3a5u4iORqDevtGKrUAuRlMSztxUSoe_m-jXihmj_kwwBa-DfjawrkkUrbHCnY&_nc_zt=23&_nc_ht=scontent.fcmb1-2.fna&_nc_gid=xAraP2zGLO9Adjcw7Yf0iw&_nc_ss=8&oh=00_Afym6wiEwXBliBUO2H3B3N_BQkJVbdrjechO0ZKx4qU5JQ&oe=69AB4AF1',
+        unsplashUrl: 'https://www.facebook.com/photo?fbid=1639590283825721&set=pcb.1639591677158915',
+        loading: true,
+      },
+      {
+        id: 9, cat: 'photo', tall: false,
+        label: 'Teachers Day - 2025',
+        catIcon: '📷', catLabel: 'Photography',
+        author: 'TCPAS',
+        thumb:       'https://scontent.fcmb1-2.fna.fbcdn.net/v/t39.30808-6/558009660_1612981636486586_3727298707777602545_n.jpg?_nc_cat=102&ccb=1-7&_nc_sid=7b2446&_nc_ohc=C0V2KQLvObkQ7kNvwH3YVAo&_nc_oc=AdlNFUpPkDjm22abe75Rz7ks8m6sw1Mc7Bz9SI6O9QLNeXBf1DuTI9mp0EyR3mrLPkY&_nc_zt=23&_nc_ht=scontent.fcmb1-2.fna&_nc_gid=COa78JjTExA5G6n5o3ThlA&_nc_ss=8&oh=00_Afw8SEF3Adwr_0roNxXGKfAl6bGXKbaOvvKIxX1ruPUENA&oe=69AB3C31',
+        full:        'https://scontent.fcmb1-2.fna.fbcdn.net/v/t39.30808-6/558009660_1612981636486586_3727298707777602545_n.jpg?_nc_cat=102&ccb=1-7&_nc_sid=7b2446&_nc_ohc=C0V2KQLvObkQ7kNvwH3YVAo&_nc_oc=AdlNFUpPkDjm22abe75Rz7ks8m6sw1Mc7Bz9SI6O9QLNeXBf1DuTI9mp0EyR3mrLPkY&_nc_zt=23&_nc_ht=scontent.fcmb1-2.fna&_nc_gid=COa78JjTExA5G6n5o3ThlA&_nc_ss=8&oh=00_Afw8SEF3Adwr_0roNxXGKfAl6bGXKbaOvvKIxX1ruPUENA&oe=69AB3C31',
+        unsplashUrl: 'https://www.facebook.com/photo/?fbid=1612981633153253&set=pcb.1612984496486300',
+        loading: true,
+      },
+    ]);
 
     const filteredItems = computed(() =>
       activeCat.value === 'all'
@@ -1923,24 +2271,50 @@ const GalleryApp = createApp({
         : galleryItems.filter(i => i.cat === activeCat.value)
     );
 
-    function openItem(item) {
-      Swal.fire({
-        title: item.label,
-        html: `
-          <div style="font-family:'Roboto',sans-serif;font-size:5rem;margin:10px 0 6px">${item.emoji}</div>
-          <p style="font-family:'Roboto',sans-serif;font-size:0.85rem;font-weight:300;color:#888;line-height:1.7">
-            Replace this placeholder with your actual photo by adding images to
-          </p>`,
-        showCloseButton: true,
-        showConfirmButton: false,
-        backdrop: 'rgba(0,0,0,0.6)',
-        customClass: {
-          popup: 'swal-glass-popup',
-        },
-      });
+    function setCategory(val) {
+      activeCat.value = val;
+      lightbox.open   = false;
     }
 
-    return { activeCat, categories, galleryItems, filteredItems, openItem };
+    /* ── Lightbox ────────────────────────────────────────────── */
+    const lightbox = reactive({ open: false, index: 0 });
+    const currentItem = computed(() => filteredItems.value[lightbox.index] || {});
+
+    function openLightbox(index) {
+      lightbox.index = index;
+      lightbox.open  = true;
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeLightbox() {
+      lightbox.open = false;
+      document.body.style.overflow = '';
+    }
+
+    function prevPhoto() {
+      lightbox.index = (lightbox.index - 1 + filteredItems.value.length) % filteredItems.value.length;
+    }
+
+    function nextPhoto() {
+      lightbox.index = (lightbox.index + 1) % filteredItems.value.length;
+    }
+
+    function onKey(e) {
+      if (!lightbox.open) return;
+      if (e.key === 'Escape')     closeLightbox();
+      if (e.key === 'ArrowLeft')  prevPhoto();
+      if (e.key === 'ArrowRight') nextPhoto();
+    }
+
+    onMounted(()   => window.addEventListener('keydown', onKey));
+    onUnmounted(() => window.removeEventListener('keydown', onKey));
+
+    return {
+      activeCat, categories, galleryItems,
+      filteredItems, setCategory,
+      lightbox, currentItem,
+      openLightbox, closeLightbox, prevPhoto, nextPhoto,
+    };
   }
 });
 
